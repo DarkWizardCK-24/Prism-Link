@@ -12,6 +12,8 @@ A link-in-bio app. Put your socials, music, videos and projects on one page, sty
 
 </div>
 
+<p align="center"><img src="docs/thumbnails/prism-link-thumb-1-hero.png" alt="PrismLink: one link, every side of you. Link-in-bio pages with gradient themes, a live phone preview and analytics" width="900"></p>
+
 ---
 
 ## Screenshots
