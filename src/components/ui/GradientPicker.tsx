@@ -1,10 +1,11 @@
-"use client";
-
 import { LuBan, LuCheck } from "react-icons/lu";
-import { HEX_RE, linkCss, THEMES } from "@/lib/themes";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/cn";
+import { isHex } from "@/lib/color";
+import { gradientCss } from "@/lib/themes";
+import ColorField from "./ColorField";
+import { FieldBox, TextButton } from "./Input";
 
-export const GRADIENT_PRESETS: Array<{ name: string; from: string; to: string }> = [
+const GRADIENT_PRESETS: Array<{ name: string; from: string; to: string }> = [
   { name: "Sunset", from: "#ff9a56", to: "#ff4d79" },
   { name: "Ocean", from: "#22d3ee", to: "#2563eb" },
   { name: "Aurora", from: "#a78bfa", to: "#f472b6" },
@@ -19,8 +20,7 @@ export const GRADIENT_PRESETS: Array<{ name: string; from: string; to: string }>
   { name: "Slate", from: "#475569", to: "#0f172a" },
 ];
 
-const fill = (from: string, to: string) => `linear-gradient(135deg, ${from}, ${to})`;
-
+/** Picks a two-colour gradient. Empty strings mean "use the default". */
 export default function GradientPicker({
   from,
   to,
@@ -34,44 +34,43 @@ export default function GradientPicker({
   label?: string;
   hint?: string;
 }) {
-  const custom = HEX_RE.test(from);
-  const a = custom ? from : "#7c3aed";
-  const b = HEX_RE.test(to) ? to : custom ? from : "#db2777";
+  const custom = isHex(from);
+  const start = custom ? from : "#7c3aed";
+  const end = isHex(to) ? to : custom ? from : "#db2777";
+  const reset = () => onChange("", "");
 
   return (
-    <div className="rounded-2xl bg-zinc-50 p-3">
-      <div className="mb-2.5 flex items-center justify-between gap-2">
-        <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">{label}</span>
-        {custom && (
-          <button type="button" onClick={() => onChange("", "")} className="text-xs font-bold text-violet-600 hover:underline">
-            Reset
-          </button>
-        )}
-      </div>
+    <FieldBox label={label} action={custom && <TextButton onClick={reset}>Reset</TextButton>}>
       {hint && <p className="mb-2.5 text-xs text-zinc-500">{hint}</p>}
 
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={() => onChange("", "")}
+          onClick={reset}
           aria-label="Use theme default"
           title="Theme default"
-          className={cn("flex h-9 w-9 items-center justify-center rounded-full border-2 bg-white text-zinc-400 transition hover:scale-105", !custom ? "border-violet-500 text-violet-600" : "border-zinc-200")}
+          className={cn(
+            "flex h-9 w-9 items-center justify-center rounded-full border-2 bg-white transition hover:scale-105",
+            custom ? "border-zinc-200 text-zinc-400" : "border-violet-500 text-violet-600",
+          )}
         >
           <LuBan className="h-4 w-4" />
         </button>
-        {GRADIENT_PRESETS.map((g) => {
-          const active = custom && from.toLowerCase() === g.from && to.toLowerCase() === g.to;
+        {GRADIENT_PRESETS.map((preset) => {
+          const active = custom && from.toLowerCase() === preset.from && to.toLowerCase() === preset.to;
           return (
             <button
-              key={g.name}
+              key={preset.name}
               type="button"
-              title={g.name}
-              aria-label={g.name}
+              title={preset.name}
+              aria-label={preset.name}
               aria-pressed={active}
-              onClick={() => onChange(g.from, g.to)}
-              className={cn("relative flex h-9 w-9 items-center justify-center rounded-full ring-2 ring-offset-2 ring-offset-zinc-50 transition hover:scale-110", active ? "ring-violet-500" : "ring-transparent")}
-              style={{ background: fill(g.from, g.to) }}
+              onClick={() => onChange(preset.from, preset.to)}
+              className={cn(
+                "relative flex h-9 w-9 items-center justify-center rounded-full ring-2 ring-offset-2 ring-offset-zinc-50 transition hover:scale-110",
+                active ? "ring-violet-500" : "ring-transparent",
+              )}
+              style={{ background: `linear-gradient(135deg, ${preset.from}, ${preset.to})` }}
             >
               {active && <LuCheck className="h-4 w-4 text-white drop-shadow" />}
             </button>
@@ -80,25 +79,16 @@ export default function GradientPicker({
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2.5">
-        {(
-          [
-            ["From", a, (v: string) => onChange(v, b)],
-            ["To", b, (v: string) => onChange(a, v)],
-          ] as const
-        ).map(([name, value, set]) => (
-          <label key={name} className="flex items-center gap-2.5 rounded-xl bg-white p-2 text-xs font-bold text-zinc-500 ring-1 ring-zinc-200">
-            <input type="color" value={value} onChange={(e) => set(e.target.value)} className="h-8 w-10 cursor-pointer rounded-md border-0 bg-transparent p-0" />
-            <span>
-              {name}
-              <span className="block font-mono text-[10px] font-semibold uppercase text-zinc-400">{value}</span>
-            </span>
-          </label>
-        ))}
+        <ColorField label="From" value={start} onChange={(v) => onChange(v, end)} />
+        <ColorField label="To" value={end} onChange={(v) => onChange(start, v)} />
       </div>
 
-      <div className="mt-3 flex h-12 items-center justify-center text-sm font-bold" style={custom ? linkCss(THEMES[0], "solid", "pill", from, to) : { borderRadius: 9999, background: "#e4e4e7", color: "#71717a" }}>
+      <div
+        className="mt-3 flex h-12 items-center justify-center text-sm font-bold"
+        style={custom ? gradientCss("pill", from, to) : { borderRadius: 9999, background: "#e4e4e7", color: "#71717a" }}
+      >
         {custom ? "Sample link card" : "Using the theme's button style"}
       </div>
-    </div>
+    </FieldBox>
   );
 }

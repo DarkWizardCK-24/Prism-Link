@@ -128,3 +128,43 @@ The interface adapts to the device. On a phone it has a bottom tab bar and a ful
 | Notifications | react-hot-toast |
 | Typography | Plus Jakarta Sans and Sora via `next/font` |
 | Avatars | [DiceBear](https://www.dicebear.com/) |
+
+## Project structure
+
+```
+src/
+  app/          Routes only: each page renders one feature
+  features/     One folder per part of the product
+    landing/  auth/  public-page/
+    dashboard/  links/  appearance/  analytics/  settings/
+  components/
+    ui/         Shared building blocks: Button, Input, Card, Toggle…
+    profile/    The public page itself, also used for every preview
+  context/      The signed-in user
+  hooks/        Shared React hooks
+  lib/          Plain functions without React; lib/db holds all Firestore access
+tests/
+  unit/         Tests for the plain functions
+  rules/        Tests for firestore.rules, run against the Firestore emulator
+```
+
+Code only imports from layers below its own (`lib` → `hooks`, `context` → `components` → `features` → `app`). ESLint enforces this.
+
+## Checks
+
+| Command | What it does |
+| --- | --- |
+| `npm run lint` | Code style, React rules and the layer rule |
+| `npm run typecheck` | TypeScript |
+| `npm test` | Unit tests |
+| `npm run test:rules` | Database rules on the Firestore emulator (needs Java 21 or newer) |
+
+## Deployment
+
+Vercel builds every push. The [CI workflow](.github/workflows/ci.yml) runs all the checks above plus a production build, and reports one combined result named **Deployment gate**.
+
+To make Vercel wait for it, open the project on Vercel once and go to **Settings → Build and Deployment → Deployment Checks**, then add the GitHub check **Deployment gate**. A push to `main` then goes live only after everything has passed.
+
+### Database rules
+
+The workflow tests `firestore.rules` but never publishes them. The Firebase project is shared with other apps, and publishing this file from here would replace **their** rules too. Merge changes by hand into the combined rules in the Firebase console. The helper functions start with `pl_` so they don't clash with other apps.

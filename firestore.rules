@@ -1,46 +1,92 @@
 rules_version = '2';
 
+// This Firebase project is shared with other apps. Never publish this file on its own:
+// merge it into the combined rules in the Firebase console. See "Database rules" in the README.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // username -> uid lookup (public pages resolve through this)
+    function pl_isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Keep in step with src/lib/username.ts.
+    function pl_validUsername(name) {
+      return name.matches('^[a-z0-9_.]{3,24}$')
+        && !(name in ['login', 'signup', 'forgot', 'dashboard', 'api', 'admin', 'settings', 'about',
+                      'help', 'support', 'prism', 'prismlink', '_next']);
+    }
+
+    // The caller's profile, as it will be once the whole transaction is written, uses this name.
+    function pl_profileUses(uid, name) {
+      let profile = /databases/$(database)/documents/users/$(uid);
+      return existsAfter(profile) && getAfter(profile).data.username == name;
+    }
+
+    // The name is registered to this account once the whole transaction is written.
+    function pl_ownsUsername(uid, name) {
+      let entry = /databases/$(database)/documents/usernames/$(name);
+      return existsAfter(entry) && getAfter(entry).data.uid == uid;
+    }
+
+    function pl_changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // Anyone, signed in or not, may count one view or click at a time.
+    function pl_addsOneTo(field) {
+      return pl_changedKeys().hasOnly([field])
+        && request.resource.data[field] == resource.data[field] + 1;
+    }
+
+    // username -> uid lookup (public pages resolve through this).
+    // A name can only be taken together with the profile that uses it, so nobody can hoard names.
     match /usernames/{name} {
       allow get: if true;
-      allow create: if request.auth != null
-                    && request.resource.data.uid == request.auth.uid
-                    && name.matches('^[a-z0-9_.]{3,24}$');
-      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create: if pl_validUsername(name)
+                    && request.resource.data.keys().hasOnly(['uid'])
+                    && pl_isOwner(request.resource.data.uid)
+                    && pl_profileUses(request.auth.uid, name);
+      allow delete: if pl_isOwner(resource.data.uid)
+                    && !pl_profileUses(request.auth.uid, name);
     }
 
     match /users/{uid} {
-      allow read: if true;
-      allow create: if request.auth != null && request.auth.uid == uid;
+      // Single profiles are public; listing every account is not.
+      allow get: if true;
+      allow create: if pl_isOwner(uid)
+                    && request.resource.data.uid == uid
+                    && request.resource.data.views == 0
+                    && pl_ownsUsername(uid, request.resource.data.username);
 
-      // Owner can edit anything; visitors may only bump `views` by exactly 1.
-      allow update: if (request.auth != null && request.auth.uid == uid)
-                    || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
-                        && request.resource.data.views == resource.data.views + 1);
+      allow update: if pl_addsOneTo('views')
+                    || (pl_isOwner(uid)
+                        && !pl_changedKeys().hasAny(['uid', 'views', 'createdAt'])
+                        && (!pl_changedKeys().hasAny(['username'])
+                            || pl_ownsUsername(uid, request.resource.data.username)));
 
-      // Anonymous analytics events: anyone may append a well-formed event, only the owner can read them.
+      // Anonymous analytics: anyone may append a well-formed event, only the owner can read them.
       match /events/{eventId} {
-        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow read, delete: if pl_isOwner(uid);
         allow create: if request.resource.data.keys().hasOnly(['type', 'linkId', 'ts', 'day', 'ref', 'device', 'country'])
                       && request.resource.data.type in ['view', 'click']
                       && request.resource.data.device in ['mobile', 'tablet', 'desktop']
                       && request.resource.data.ts is number
+                      // Room for a visitor's clock being wrong, but no invented history.
+                      && request.resource.data.ts > request.time.toMillis() - 172800000
+                      && request.resource.data.ts < request.time.toMillis() + 172800000
                       && request.resource.data.day is string && request.resource.data.day.size() == 10
                       && request.resource.data.ref is string && request.resource.data.ref.size() <= 60
-                      && request.resource.data.country is string && request.resource.data.country.size() <= 2;
+                      && request.resource.data.country is string && request.resource.data.country.size() <= 2
+                      && (!('linkId' in request.resource.data)
+                          || (request.resource.data.linkId is string && request.resource.data.linkId.size() <= 128));
       }
 
       match /links/{linkId} {
         allow read: if true;
-        allow create, delete: if request.auth != null && request.auth.uid == uid;
-
-        // Owner can edit anything; visitors may only bump `clicks` by exactly 1.
-        allow update: if (request.auth != null && request.auth.uid == uid)
-                      || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clicks'])
-                          && request.resource.data.clicks == resource.data.clicks + 1);
+        allow create: if pl_isOwner(uid) && request.resource.data.clicks == 0;
+        allow delete: if pl_isOwner(uid);
+        allow update: if pl_addsOneTo('clicks')
+                      || (pl_isOwner(uid) && !pl_changedKeys().hasAny(['clicks', 'createdAt']));
       }
     }
   }

@@ -1,4 +1,4 @@
-import AuthForm from "@/components/AuthForm";
+import AuthForm from "@/features/auth/AuthForm";
 
 export const metadata = { title: "Log in | PrismLink" };
 

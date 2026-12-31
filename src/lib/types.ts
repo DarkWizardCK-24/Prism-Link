@@ -62,31 +62,47 @@ export interface AnalyticsEvent {
   country: string;
 }
 
+/** What the owner can edit in the item forms. */
+export type ItemFields = Pick<
+  LinkItem,
+  "title" | "url" | "iconType" | "emoji" | "thumbnail" | "startAt" | "endAt" | "collapsible" | "gradFrom" | "gradTo"
+>;
+
+/** What the owner can edit in the Appearance tab. */
+export type ProfileEdit = Partial<Omit<Profile, "uid" | "username" | "views" | "createdAt">>;
+
+/** Values for fields that documents written by older versions don't have. */
 export const PROFILE_DEFAULTS = {
-  socials: [] as SocialLink[],
-  bgType: "theme" as BgType,
+  socials: [],
+  bgType: "theme",
   bgColor: "#e11d48",
   bgColor2: "#7c3aed",
   bgImage: "",
   bgOverlay: 30,
   cardFrom: "",
   cardTo: "",
-};
+} satisfies Partial<Profile>;
 
-export const LINK_DEFAULTS = {
-  kind: "link" as ItemKind,
-  iconType: "auto" as IconKind,
+export const EMPTY_FIELDS: ItemFields = {
+  title: "",
+  url: "",
+  iconType: "auto",
   emoji: "",
   thumbnail: "",
-  startAt: null as number | null,
-  endAt: null as number | null,
+  startAt: null,
+  endAt: null,
   collapsible: false,
-  groupId: null as string | null,
   gradFrom: "",
   gradTo: "",
 };
 
+export const LINK_DEFAULTS = {
+  ...EMPTY_FIELDS,
+  kind: "link",
+  groupId: null,
+} satisfies Partial<LinkItem>;
+
 /** A link is visible when active and inside its optional schedule window. */
-export function isLive(l: Pick<LinkItem, "active" | "startAt" | "endAt">, now: number) {
-  return l.active && (!l.startAt || now >= l.startAt) && (!l.endAt || now < l.endAt);
+export function isLive(item: Pick<LinkItem, "active"> & Partial<Pick<LinkItem, "startAt" | "endAt">>, now: number) {
+  return item.active && (!item.startAt || now >= item.startAt) && (!item.endAt || now < item.endAt);
 }

@@ -53,31 +53,3 @@ export function useAuth() {
   if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");
   return ctx;
 }
-
-export function authErrorMessage(err: unknown): string {
-  const code = (err as { code?: string; message?: string })?.code ?? "";
-  const message = (err as { message?: string })?.message ?? "";
-  if (message === "username-taken") return "That username is already taken.";
-  switch (code) {
-    case "auth/invalid-credential":
-    case "auth/wrong-password":
-    case "auth/user-not-found":
-    case "auth/invalid-login-credentials":
-      return "Incorrect email or password.";
-    case "auth/email-already-in-use":
-      return "An account with this email already exists.";
-    case "auth/weak-password":
-      return "Password should be at least 6 characters.";
-    case "auth/invalid-email":
-      return "Please enter a valid email address.";
-    case "auth/too-many-requests":
-      return "Too many attempts. Please try again in a moment.";
-    case "auth/network-request-failed":
-      return "Network error. Check your connection.";
-    case "permission-denied":
-    case "firestore/permission-denied":
-      return "Permission denied. Check your Firestore security rules.";
-    default:
-      return message || "Something went wrong. Please try again.";
-  }
-}
