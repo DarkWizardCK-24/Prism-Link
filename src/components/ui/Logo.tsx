@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useId } from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/cn";
 
 export function LogoMark({ className }: { className?: string }) {
   // Unique ids: duplicate ids break when one copy sits inside a display:none container.

@@ -21,7 +21,7 @@ import {
   FaYoutube,
 } from "react-icons/fa6";
 import { LuGlobe, LuPhone } from "react-icons/lu";
-import { normalizeUrl } from "./utils";
+import { normalizeUrl } from "./url";
 
 export type IconComp = ComponentType<{ className?: string; size?: number | string }>;
 

@@ -13,6 +13,14 @@ export function fromLocalInput(v: string): number | null {
   return Number.isNaN(ms) ? null : ms;
 }
 
+/** The first moment of the local day, `offset` days away from the day containing `ms`. */
+export function startOfDay(ms: number, offset = 0): number {
+  const d = new Date(ms);
+  // Calendar arithmetic, not multiples of 24 h, so days with a clock change stay right.
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset).getTime();
+}
+
+/** "2026-01-31" in local time. */
 export function dayKey(ms: number): string {
   const d = new Date(ms);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

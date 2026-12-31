@@ -1,4 +1,4 @@
-import AuthForm from "@/components/AuthForm";
+import AuthForm from "@/features/auth/AuthForm";
 
 export const metadata = { title: "Reset password | PrismLink" };
 

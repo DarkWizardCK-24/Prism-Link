@@ -46,3 +46,6 @@ next-env.d.ts
 # agent rules
 AGENTS.md
 CLAUDE.md
+
+# firebase emulators
+*-debug.log
