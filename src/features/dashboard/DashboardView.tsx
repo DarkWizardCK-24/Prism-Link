@@ -7,7 +7,7 @@ import { LuEye } from "react-icons/lu";
 import PhonePreview from "@/components/profile/PhonePreview";
 import Button from "@/components/ui/Button";
 import Logo from "@/components/ui/Logo";
-import Screen, { SetupScreen } from "@/components/ui/Screen";
+import Screen, { MessageScreen, SetupScreen } from "@/components/ui/Screen";
 import Spinner from "@/components/ui/Spinner";
 import { useAuth } from "@/context/AuthContext";
 import AnalyticsPanel from "@/features/analytics/AnalyticsPanel";
@@ -37,19 +37,17 @@ export default function DashboardView() {
 
   if (!isFirebaseConfigured) return <SetupScreen />;
   if (user && (status === "failed" || status === "missing")) {
+    const failed = status === "failed";
     return (
-      <Screen>
-        <h1 className="font-display text-2xl font-bold">{status === "failed" ? "Your page couldn't be loaded" : "This account has no page"}</h1>
-        <p className="max-w-sm text-zinc-500">
-          {status === "failed" ? "Check your connection and try again." : "Something went wrong while it was being created. Sign up again with another email address."}
-        </p>
-        <div className="flex gap-2.5">
-          <Button onClick={() => window.location.reload()}>Try again</Button>
-          <Button variant="secondary" onClick={logout}>
-            Log out
-          </Button>
-        </div>
-      </Screen>
+      <MessageScreen
+        title={failed ? "Your page couldn't be loaded" : "This account has no page"}
+        text={failed ? "Check your connection and try again." : "Something went wrong while it was being created. Sign up again with another email address."}
+      >
+        <Button onClick={() => window.location.reload()}>Try again</Button>
+        <Button variant="secondary" onClick={logout}>
+          Log out
+        </Button>
+      </MessageScreen>
     );
   }
   if (!user || !profile) {

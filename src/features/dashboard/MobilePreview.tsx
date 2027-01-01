@@ -8,6 +8,9 @@ export default function MobilePreview({ profile, links, onClose }: Pick<ProfileV
   useEscape(true, onClose);
   return (
     <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Page preview"
       initial={{ y: "100%" }}
       animate={{ y: 0 }}
       exit={{ y: "100%" }}

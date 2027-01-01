@@ -2,6 +2,7 @@ import { LuImagePlus } from "react-icons/lu";
 import Input, { FieldBox, ImageUrlInput } from "@/components/ui/Input";
 import Segmented from "@/components/ui/Segmented";
 import Spinner from "@/components/ui/Spinner";
+import UserImage from "@/components/ui/UserImage";
 import { useImageUpload } from "@/hooks/useImageUpload";
 import { cn } from "@/lib/cn";
 import type { IconKind, ItemFields } from "@/lib/types";
@@ -56,8 +57,7 @@ function ImageChoice({ value, onChange }: Props) {
     <div className="flex items-center gap-3">
       <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white ring-1 ring-zinc-200">
         {value.thumbnail ? (
-          // eslint-disable-next-line @next/next/no-img-element -- any address the owner pasted, or an inline image
-          <img src={value.thumbnail} alt="" className="h-full w-full object-cover" />
+          <UserImage src={value.thumbnail} className="h-full w-full object-cover" />
         ) : (
           <LuImagePlus className="h-5 w-5 text-zinc-300" />
         )}

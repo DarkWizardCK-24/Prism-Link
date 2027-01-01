@@ -1,4 +1,5 @@
 import { LuArrowUpRight } from "react-icons/lu";
+import UserImage from "@/components/ui/UserImage";
 import { getPlatform } from "@/lib/platforms";
 import { linkCss } from "@/lib/themes";
 import { countdown } from "@/lib/time";
@@ -38,10 +39,7 @@ export default function LinkCard({ item, group, index, page }: BlockProps) {
 
 function LinkIcon({ item }: { item: PageItem }) {
   if (item.iconType === "emoji" && item.emoji) return <span className="text-[22px] leading-none">{item.emoji}</span>;
-  if (item.iconType === "image" && item.thumbnail) {
-    // eslint-disable-next-line @next/next/no-img-element -- any address the owner pasted, or an inline image
-    return <img src={item.thumbnail} alt="" referrerPolicy="no-referrer" className="h-9 w-9 rounded-lg object-cover" />;
-  }
+  if (item.iconType === "image" && item.thumbnail) return <UserImage src={item.thumbnail} className="h-9 w-9 rounded-lg object-cover" />;
   const { Icon } = getPlatform(item.url);
   return <Icon className="h-5 w-5" />;
 }

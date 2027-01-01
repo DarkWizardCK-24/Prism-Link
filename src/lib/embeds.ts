@@ -1,3 +1,6 @@
+/** The only sites a page may show in a frame. next.config.ts tells browsers to block the rest. */
+export const EMBED_ORIGINS = ["https://www.youtube-nocookie.com", "https://open.spotify.com", "https://w.soundcloud.com"];
+
 export interface Embed {
   provider: "YouTube" | "Spotify" | "SoundCloud";
   src: string;

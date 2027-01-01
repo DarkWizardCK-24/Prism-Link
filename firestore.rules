@@ -13,7 +13,8 @@ service cloud.firestore {
     function pl_validUsername(name) {
       return name.matches('^[a-z0-9_.]{3,24}$')
         && !(name in ['login', 'signup', 'forgot', 'dashboard', 'api', 'admin', 'settings', 'about',
-                      'help', 'support', 'prism', 'prismlink', '_next']);
+                      'help', 'support', 'prism', 'prismlink', '_next',
+                      'robots.txt', 'sitemap.xml', 'favicon.ico', 'icon.svg']);
     }
 
     // The caller's profile, as it will be once the whole transaction is written, uses this name.

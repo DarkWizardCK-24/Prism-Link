@@ -1,16 +1,14 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import ProfileView from "@/components/profile/ProfileView";
 import Button, { ButtonLink } from "@/components/ui/Button";
-import Screen, { SetupScreen } from "@/components/ui/Screen";
+import { MessageScreen, SetupScreen } from "@/components/ui/Screen";
 import Spinner from "@/components/ui/Spinner";
 import { trackClick, trackView } from "@/lib/db/events";
 import { getPublicPage } from "@/lib/db/profiles";
 import { isFirebaseConfigured } from "@/lib/firebase";
 import type { LinkItem, Profile } from "@/lib/types";
-import { validateUsername } from "@/lib/username";
 
 type State = { status: "loading" | "missing" | "failed" } | { status: "ready"; profile: Profile; links: LinkItem[] };
 
@@ -26,8 +24,8 @@ function countView(uid: string) {
   void trackView(uid);
 }
 
-export default function PublicPage() {
-  const username = decodeURIComponent(useParams<{ username: string }>().username);
+/** Loads and shows the page of a valid username. */
+export default function PublicPage({ username }: { username: string }) {
   const [state, setState] = useState<State>({ status: "loading" });
 
   useEffect(() => {
@@ -57,38 +55,32 @@ export default function PublicPage() {
         </div>
       );
     case "missing":
-      return <MissingPage username={username} />;
+      return (
+        <MessageScreen
+          code="404"
+          title="This page doesn't exist (yet)"
+          text={
+            <>
+              <span className="font-bold text-zinc-700">@{username}</span> is available. Claim it before someone else does.
+            </>
+          }
+        >
+          <ButtonLink href="/signup" size="lg">
+            Claim this username
+          </ButtonLink>
+        </MessageScreen>
+      );
     case "failed":
       return (
-        <Screen>
-          <h1 className="font-display text-2xl font-bold">This page couldn&apos;t be loaded</h1>
-          <p className="max-w-sm text-zinc-500">Check your connection and try again.</p>
+        <MessageScreen title="This page couldn't be loaded" text="Check your connection and try again.">
           <Button size="lg" onClick={() => window.location.reload()}>
             Try again
           </Button>
-        </Screen>
+        </MessageScreen>
       );
     case "ready": {
       const { profile, links } = state;
       return <ProfileView profile={profile} links={links} className="min-h-dvh" onLinkClick={(id) => trackClick(profile.uid, id)} />;
     }
   }
-}
-
-function MissingPage({ username }: { username: string }) {
-  const claimable = validateUsername(username.toLowerCase()) === null;
-  return (
-    <Screen>
-      <p className="text-gradient font-display text-7xl font-extrabold">404</p>
-      <h1 className="font-display text-2xl font-bold">This page doesn&apos;t exist{claimable && " (yet)"}</h1>
-      {claimable && (
-        <p className="max-w-sm text-zinc-500">
-          <span className="font-bold text-zinc-700">@{username}</span> is available. Claim it before someone else does.
-        </p>
-      )}
-      <ButtonLink href="/signup" size="lg">
-        {claimable ? "Claim this username" : "Create your own page"}
-      </ButtonLink>
-    </Screen>
-  );
 }
