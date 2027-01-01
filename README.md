@@ -165,6 +165,10 @@ Vercel builds every push. The [CI workflow](.github/workflows/ci.yml) runs all t
 
 To make Vercel wait for it, open the project on Vercel once and go to **Settings → Build and Deployment → Deployment Checks**, then add the GitHub check **Deployment gate**. A push to `main` then goes live only after everything has passed.
 
+### Security headers
+
+`next.config.ts` sends a Content-Security-Policy with every page. A new outside service, such as another player in `src/lib/embeds.ts` or another Firebase product, has to be allowed there too, or browsers will block it.
+
 ### Database rules
 
 The workflow tests `firestore.rules` but never publishes them. The Firebase project is shared with other apps, and publishing this file from here would replace **their** rules too. Merge changes by hand into the combined rules in the Firebase console. The helper functions start with `pl_` so they don't clash with other apps.

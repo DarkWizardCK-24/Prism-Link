@@ -31,6 +31,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
   ]),
+  // Drawn into a picture, not shown on a page. The rule knows this by itself, but not on Windows.
+  { files: ["src/app/opengraph-image.tsx"], rules: { "@next/next/no-img-element": "off" } },
 ]);
 
 export default eslintConfig;

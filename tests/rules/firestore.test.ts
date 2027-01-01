@@ -64,7 +64,7 @@ describe("signing up", () => {
   });
 
   it("agrees with the app about which names are allowed", async () => {
-    for (const name of ["leo.2_", "ab", "Leo", "a".repeat(25), "admin", "_next", "dashboard"]) {
+    for (const name of ["leo.2_", "ab", "Leo", "a".repeat(25), "admin", "_next", "dashboard", "robots.txt", "sitemap.xml", "favicon.ico", "icon.svg"]) {
       const attempt = signUp(leo, "leo-id", name);
       await (validateUsername(name) === null ? assertSucceeds(attempt) : assertFails(attempt));
       await env.withSecurityRulesDisabled(async (admin) => {

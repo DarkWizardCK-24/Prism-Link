@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run lint
@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm test
@@ -55,7 +55,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - uses: actions/setup-java@v6
         with:
@@ -79,7 +79,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run build
@@ -87,7 +87,7 @@ jobs:
         run: |
           npm start &
           curl --silent --fail --output /dev/null --retry 20 --retry-delay 1 --retry-connrefused http://localhost:3000/
-          for path in /login /signup /forgot /dashboard /someone /api/geo; do
+          for path in /login /signup /forgot /dashboard /someone /api/geo /robots.txt /sitemap.xml /opengraph-image; do
             echo "GET $path"
             curl --silent --show-error --fail --output /dev/null "http://localhost:3000$path"
           done

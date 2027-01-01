@@ -1,5 +1,6 @@
 // Keep in step with pl_validUsername() in firestore.rules, which enforces the same limits.
 const USERNAME_RE = /^[a-z0-9_.]{3,24}$/;
+// Addresses the app uses itself.
 const RESERVED_USERNAMES = new Set([
   "login",
   "signup",
@@ -14,6 +15,10 @@ const RESERVED_USERNAMES = new Set([
   "prism",
   "prismlink",
   "_next",
+  "robots.txt",
+  "sitemap.xml",
+  "favicon.ico",
+  "icon.svg",
 ]);
 
 export const USERNAME_MIN = 3;

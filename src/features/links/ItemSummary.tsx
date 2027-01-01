@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { LuFolder, LuHeading, LuMinus, LuPlay } from "react-icons/lu";
+import UserImage from "@/components/ui/UserImage";
 import { cn } from "@/lib/cn";
 import { isHex } from "@/lib/color";
 import { parseEmbed } from "@/lib/embeds";
@@ -38,8 +39,7 @@ const KIND_ICONS = { group: LuFolder, header: LuHeading, divider: LuMinus, embed
 function itemIcon(item: LinkItem): ReactNode {
   if (item.kind === "link") {
     if (item.iconType === "emoji" && item.emoji) return <span className="text-xl">{item.emoji}</span>;
-    // eslint-disable-next-line @next/next/no-img-element -- any address the owner pasted, or an inline image
-    if (item.iconType === "image" && item.thumbnail) return <img src={item.thumbnail} alt="" className="h-full w-full object-cover" />;
+    if (item.iconType === "image" && item.thumbnail) return <UserImage src={item.thumbnail} className="h-full w-full object-cover" />;
   }
   const Icon = item.kind === "link" ? getPlatform(item.url).Icon : KIND_ICONS[item.kind];
   return <Icon className="h-5 w-5" />;
